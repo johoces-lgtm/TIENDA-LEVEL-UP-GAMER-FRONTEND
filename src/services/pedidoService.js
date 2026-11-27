@@ -3,7 +3,7 @@ import { listarProductosMock } from './productoService';
 const API_URL = 'http://localhost:8080/api/v1/pedidos';
 
 // Modo temporal mientras se desarrolla el backend.
-const USAR_MOCK = true;
+export const USAR_MOCK = true;
 
 function validarCarrito(carrito) {
   if (!Array.isArray(carrito) || carrito.length === 0) {

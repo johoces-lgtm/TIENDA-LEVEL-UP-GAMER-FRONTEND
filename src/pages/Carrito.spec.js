@@ -11,6 +11,7 @@ import {
 import { MemoryRouter } from 'react-router-dom';
 import { CartProvider } from '../context/CartContext';
 import Carrito from './Carrito';
+import { AuthContext } from '../context/AuthContext';
 
 describe('Confirmación de compra - EP3', () => {
 
@@ -67,15 +68,35 @@ describe('Confirmación de compra - EP3', () => {
         });
     });
 
+
     const renderizarCarrito = () => {
+
+        const usuario = {
+            id: 3,
+            nombre: 'Cliente Demo',
+            correo: 'cliente@levelup.test',
+            rol: 'CLIENTE'
+        };
+
         render(
-            <MemoryRouter>
-                <CartProvider>
-                    <Carrito />
-                </CartProvider>
-            </MemoryRouter>
+            <AuthContext.Provider
+                value={{
+                    usuario,
+                    autenticado: true,
+                    cargandoSesion: false,
+                    tieneRol: (...roles) =>
+                        roles.includes(usuario.rol)
+                }}
+            >
+                <MemoryRouter>
+                    <CartProvider>
+                        <Carrito />
+                    </CartProvider>
+                </MemoryRouter>
+            </AuthContext.Provider>
         );
     };
+
 
     const finalizarCompra = () => {
         fireEvent.click(

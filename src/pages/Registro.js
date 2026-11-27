@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Form, Button, Container, Row, Col, Alert } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
 import {
@@ -20,27 +20,6 @@ const Registro = () => {
   const [error, setError] = useState('');
   const [procesando, setProcesando] = useState(false);
   const navigate = useNavigate();
-  
-const fechaRef = useRef(null);
-
-const abrirCalendario = () => {
-  const campo = fechaRef.current;
-
-  if (!campo) {
-    return;
-  }
-
-  try {
-    if (typeof campo.showPicker === 'function') {
-      campo.showPicker();
-    } else {
-      campo.focus();
-    }
-  } catch {
-    campo.focus();
-  }
-};
-
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -190,32 +169,22 @@ const abrirCalendario = () => {
                 </Col>
 
                 <Col md={6}>
+
                   <Form.Group controlId="fechaNac">
                     <Form.Label>
                       Fecha de Nacimiento
                     </Form.Label>
 
-                    <div className="d-flex gap-2">
-                      <Form.Control
-                        ref={fechaRef}
-                        type="date"
-                        value={fechaNac}
-                        onChange={(e) =>
-                          setFechaNac(e.target.value)
-                        }
-                        required
-                      />
-
-                      <Button
-                        type="button"
-                        variant="outline-info"
-                        onClick={abrirCalendario}
-                        aria-label="Abrir calendario"
-                      >
-                        📅
-                      </Button>
-                    </div>
+                    <Form.Control
+                      type="date"
+                      value={fechaNac}
+                      onChange={(e) =>
+                        setFechaNac(e.target.value)
+                      }
+                      required
+                    />
                   </Form.Group>
+
                 </Col>
 
                 <Col md={6}>

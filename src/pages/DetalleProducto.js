@@ -1,21 +1,30 @@
+
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { obtenerProducto } from '../services/productoService';
 import { CartContext } from '../context/CartContext';
 
-export const DetalleProducto = () => {
+export const DetalleProducto = ({ soloLectura = false }) => {
+
   const { codigo } = useParams();
-  const { carrito, agregarAlCarrito } = useContext(CartContext);
+
+  const {
+    carrito,
+    agregarAlCarrito
+  } = useContext(CartContext);
 
   const [producto, setProducto] = useState(null);
   const [cantidad, setCantidad] = useState(1);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
+  // Cargar el producto desde el servicio.
+
   useEffect(() => {
     let vigente = true;
 
     const cargarProducto = async () => {
+
       setCargando(true);
       setError('');
       setProducto(null);
@@ -27,15 +36,20 @@ export const DetalleProducto = () => {
         if (vigente) {
           setProducto(prod);
         }
+
       } catch (error) {
+
         if (vigente) {
           setError('No fue posible cargar el producto.');
           console.error(error);
         }
+
       } finally {
+
         if (vigente) {
           setCargando(false);
         }
+
       }
     };
 
@@ -44,7 +58,10 @@ export const DetalleProducto = () => {
     return () => {
       vigente = false;
     };
+
   }, [codigo]);
+
+  // Estado de carga.
 
   if (cargando) {
     return (
@@ -54,21 +71,28 @@ export const DetalleProducto = () => {
     );
   }
 
+  // Manejo de errores y productos inexistentes.
+
   if (error || !producto) {
     return (
       <div className="container my-5">
+
         <div className="alert alert-danger" role="alert">
           {error || 'El producto solicitado no existe.'}
         </div>
 
-        <Link to="/catalogo" className="btn btn-outline-info">
+        <Link
+          to="/catalogo"
+          className="btn btn-outline-info"
+        >
           Volver al catálogo
         </Link>
+
       </div>
     );
   }
 
-
+  // Control de stock acumulado en el carrito.
 
   const productoEnCarrito = carrito.find(
     (item) => item.codigo === producto.codigo
@@ -100,82 +124,147 @@ export const DetalleProducto = () => {
     }
   };
 
-
   return (
     <div className="container my-5 text-light">
-      <Link to="/catalogo" className="btn btn-outline-secondary mb-4">&larr; Volver al catálogo</Link>
+
+      <Link
+        to="/catalogo"
+        className="btn btn-outline-secondary text-light mb-4"
+      >
+        &larr; Volver al catálogo
+      </Link>
+
       <div className="row bg-dark p-4 rounded border border-secondary">
+
+        {/* Imagen del producto */}
+
         <div className="col-md-6">
+
           <img
             src={process.env.PUBLIC_URL + '/' + producto.imagen}
             alt={producto.nombre}
             className="img-fluid rounded"
-            style={{ maxHeight: '400px', objectFit: 'cover', width: '100%' }}
+            style={{
+              maxHeight: '400px',
+              objectFit: 'cover',
+              width: '100%'
+            }}
           />
+
         </div>
+
+        {/* Información del producto */}
+
         <div className="col-md-6 d-flex flex-column justify-content-between mt-3 mt-md-0">
+
           <div>
-            <span className="badge bg-info text-dark mb-2">{producto.categoria}</span>
-            <h2 className="text-white fw-bold">{producto.nombre}</h2>
-            <p className="text-secondary mt-3">{producto.descripcion}</p>
+
+            <span className="badge bg-info text-dark mb-2">
+              {producto.categoria}
+            </span>
+
+            <h2 className="text-white fw-bold">
+              {producto.nombre}
+            </h2>
+
+            <p className="text-light opacity-75 mt-3">
+              {producto.descripcion}
+            </p>
+
+            {/* Stock visible para todos los roles */}
 
             <p className="fs-6 text-light">
-              Stock total: {producto.stock} unidades
+              Stock disponible: {producto.stock} unidades
             </p>
 
-            <p className="fs-6 text-info">
-              En tu carrito: {cantidadEnCarrito} unidades
-            </p>
+            {/* Información exclusiva de la tienda */}
 
-            <p className="fs-6 text-light">
-              Disponibles para agregar: {cantidadDisponible} unidades
-            </p>
+            {!soloLectura && (
+              <>
+                <p className="fs-6 text-info">
+                  En tu carrito: {cantidadEnCarrito} unidades
+                </p>
 
-            <h3 className="text-info my-3">${producto.precio.toLocaleString('es-CL')} CLP</h3>
+                <p className="fs-6 text-light">
+                  Disponibles para agregar: {cantidadDisponible} unidades
+                </p>
+              </>
+            )}
+
+            <h3 className="text-info my-3">
+              ${producto.precio.toLocaleString('es-CL')} CLP
+            </h3>
+
           </div>
 
-          <div className="d-flex align-items-center gap-3 mt-4">
-            <div className="input-group" style={{ width: '140px' }}>
-              <button
-                className="btn btn-outline-secondary text-light fw-bold"
-                type="button"
-                onClick={decrementar}
-                disabled={cantidadSeleccionada <= 1}
-              >
-                -
-              </button>
+          {/* Controles según el rol del usuario */}
 
-              <span className="form-control bg-dark text-light border-secondary text-center fw-bold d-flex align-items-center justify-content-center">
-                {cantidadSeleccionada}
-              </span>
+          {soloLectura ? (
 
-              <button
-                className="btn btn-outline-secondary text-light fw-bold"
-                type="button"
-                onClick={incrementar}
-                disabled={cantidadSeleccionada >= cantidadDisponible}
-              >
-                +
-              </button>
+            <div className="alert alert-info mt-4 mb-0">
+              Vista de vendedor: consulta de producto.
             </div>
 
-            <button
-              className="btn btn-info flex-grow-1 fw-bold"
-              disabled={cantidadDisponible === 0}
-              onClick={() => {
-                agregarAlCarrito(producto, cantidadSeleccionada);
-                setCantidad(1);
-              }}
-            >
-              {producto.stock <= 0
-                ? 'Sin stock'
-                : cantidadDisponible === 0
-                  ? 'Stock máximo en carrito'
-                  : 'Agregar al Carrito'}
-            </button>
-          </div>
+          ) : (
+
+            <div className="d-flex align-items-center gap-3 mt-4">
+
+              <div
+                className="input-group"
+                style={{ width: '140px' }}
+              >
+
+                <button
+                  className="btn btn-outline-secondary text-light fw-bold"
+                  type="button"
+                  onClick={decrementar}
+                  disabled={cantidadSeleccionada <= 1}
+                >
+                  -
+                </button>
+
+                <span className="form-control bg-dark text-light border-secondary text-center fw-bold d-flex align-items-center justify-content-center">
+                  {cantidadSeleccionada}
+                </span>
+
+                <button
+                  className="btn btn-outline-secondary text-light fw-bold"
+                  type="button"
+                  onClick={incrementar}
+                  disabled={cantidadSeleccionada >= cantidadDisponible}
+                >
+                  +
+                </button>
+
+              </div>
+
+              <button
+                className="btn btn-info flex-grow-1 fw-bold"
+                disabled={cantidadDisponible === 0}
+                onClick={() => {
+                  agregarAlCarrito(
+                    producto,
+                    cantidadSeleccionada
+                  );
+
+                  setCantidad(1);
+                }}
+              >
+                {producto.stock <= 0
+                  ? 'Sin stock'
+                  : cantidadDisponible === 0
+                    ? 'Stock máximo en carrito'
+                    : 'Agregar al Carrito'}
+              </button>
+
+            </div>
+
+          )}
+
         </div>
+
       </div>
+
     </div>
   );
 };

@@ -1,6 +1,8 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+
 import {
   confirmarPedido,
   USAR_MOCK as PEDIDOS_SIMULADOS
@@ -11,15 +13,23 @@ export const Carrito = () => {
   const [pedido, setPedido] = useState(null);
   const [procesando, setProcesando] = useState(false);
   const [errorCompra, setErrorCompra] = useState('');
-  const [tieneDescuento, setTieneDescuento] = useState(false);
 
-  useEffect(() => {
-    // Revisamos si el usuario guardado tiene correo Duoc
-    const correoGuardado = localStorage.getItem("correoRegistrado") || "";
-    if (correoGuardado.includes("@duoc.cl") || correoGuardado.includes("@profesor.duoc.cl")) {
-      setTieneDescuento(true);
-    }
-  }, []);
+  const {
+    usuario,
+    tieneRol,
+    cargandoSesion
+  } = useAuth();
+
+  const puedeComprar =
+    !cargandoSesion &&
+    tieneRol('ADMIN', 'CLIENTE');
+
+  const correo = usuario?.correo || '';
+
+  const tieneDescuento =
+    puedeComprar &&
+    /^[^@\s]+@(duoc\.cl|profesor\.duoc\.cl)$/i.test(correo);
+
 
 
   const stockExcedido = carrito.some(
@@ -29,6 +39,7 @@ export const Carrito = () => {
 
   const handleFinalizarCompra = async () => {
     if (
+      !puedeComprar ||
       procesando ||
       stockExcedido ||
       carrito.length === 0
@@ -293,15 +304,29 @@ export const Carrito = () => {
 
               {/* Botones de compra */}
 
-              <button
-                className="btn btn-success w-100 fw-bold mb-2"
-                onClick={handleFinalizarCompra}
-                disabled={procesando || stockExcedido}
-              >
-                {procesando
-                  ? 'Procesando pedido...'
-                  : 'Finalizar Compra'}
-              </button>
+              {puedeComprar ? (
+
+                <button
+                  className="btn btn-success w-100 fw-bold mb-2"
+                  onClick={handleFinalizarCompra}
+                  disabled={procesando || stockExcedido}
+                >
+                  {procesando
+                    ? 'Procesando pedido...'
+                    : 'Finalizar Compra'}
+                </button>
+
+              ) : (
+
+                <Link
+                  to="/login"
+                  className="btn btn-info w-100 fw-bold mb-2"
+                >
+                  Inicia sesión para comprar
+                </Link>
+
+              )}
+
 
               <button
                 className="btn btn-outline-danger w-100"

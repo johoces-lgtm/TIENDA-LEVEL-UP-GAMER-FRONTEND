@@ -56,6 +56,8 @@ export const AuthProvider = ({ children }) => {
                 // Eliminar credenciales y sesión obsoletas de EP2.
                 localStorage.removeItem('claveRegistrada');
                 localStorage.removeItem('usuarioActivo');
+                localStorage.removeItem('correoRegistrado');
+                localStorage.removeItem('nombreRegistrado');
                 const guardado = sessionStorage.getItem(CLAVE_SESION);
 
                 if (!guardado) {

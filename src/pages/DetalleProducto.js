@@ -1,26 +1,74 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { obtenerProductoPorCodigo } from '../data/db';
+import { useParams, Link } from 'react-router-dom';
+import { obtenerProducto } from '../services/productoService';
 import { CartContext } from '../context/CartContext';
 
 export const DetalleProducto = () => {
   const { codigo } = useParams();
-  const navigate = useNavigate();
   const { agregarAlCarrito } = useContext(CartContext);
+
 
   const [producto, setProducto] = useState(null);
   const [cantidad, setCantidad] = useState(1);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    const prod = obtenerProductoPorCodigo(codigo);
-    if (prod) {
-      setProducto(prod);
-    } else {
-      navigate('/');
-    }
-  }, [codigo, navigate]);
+    let vigente = true;
 
-  if (!producto) return <div className="text-light text-center my-5">Cargando producto...</div>;
+    const cargarProducto = async () => {
+      setCargando(true);
+      setError('');
+      setProducto(null);
+      setCantidad(1);
+
+      try {
+        const prod = await obtenerProducto(codigo);
+
+        if (vigente) {
+          setProducto(prod);
+        }
+      } catch (error) {
+        if (vigente) {
+          setError('No fue posible cargar el producto.');
+          console.error(error);
+        }
+      } finally {
+        if (vigente) {
+          setCargando(false);
+        }
+      }
+    };
+
+    cargarProducto();
+
+    return () => {
+      vigente = false;
+    };
+  }, [codigo]);
+
+  if (cargando) {
+    return (
+      <div className="text-info text-center my-5" role="status">
+        Cargando producto...
+      </div>
+    );
+  }
+
+  if (error || !producto) {
+    return (
+      <div className="container my-5">
+        <div className="alert alert-danger" role="alert">
+          {error || 'El producto solicitado no existe.'}
+        </div>
+
+        <Link to="/catalogo" className="btn btn-outline-info">
+          Volver al catálogo
+        </Link>
+      </div>
+    );
+  }
+
 
   const incrementar = () => {
     if (cantidad < producto.stock) {
@@ -36,7 +84,7 @@ export const DetalleProducto = () => {
 
   return (
     <div className="container my-5 text-light">
-      <Link to="/" className="btn btn-outline-secondary mb-4">&larr; Volver al catálogo</Link>
+      <Link to="/catalogo" className="btn btn-outline-secondary mb-4">&larr; Volver al catálogo</Link>
       <div className="row bg-dark p-4 rounded border border-secondary">
         <div className="col-md-6">
           <img
@@ -57,8 +105,8 @@ export const DetalleProducto = () => {
 
           <div className="d-flex align-items-center gap-3 mt-4">
             <div className="input-group" style={{ width: '140px' }}>
-              <button 
-                className="btn btn-outline-secondary text-light fw-bold" 
+              <button
+                className="btn btn-outline-secondary text-light fw-bold"
                 type="button"
                 onClick={decrementar}
                 disabled={cantidad <= 1}
@@ -68,8 +116,8 @@ export const DetalleProducto = () => {
               <span className="form-control bg-dark text-light border-secondary text-center fw-bold d-flex align-items-center justify-content-center">
                 {cantidad}
               </span>
-              <button 
-                className="btn btn-outline-secondary text-light fw-bold" 
+              <button
+                className="btn btn-outline-secondary text-light fw-bold"
                 type="button"
                 onClick={incrementar}
                 disabled={cantidad >= producto.stock}
@@ -78,12 +126,17 @@ export const DetalleProducto = () => {
               </button>
             </div>
 
+
             <button
               className="btn btn-info flex-grow-1 fw-bold"
               onClick={() => agregarAlCarrito(producto, cantidad)}
+              disabled={producto.stock <= 0}
             >
-              Agregar al Carrito
+              {producto.stock > 0
+                ? 'Agregar al Carrito'
+                : 'Sin stock'}
             </button>
+
           </div>
         </div>
       </div>

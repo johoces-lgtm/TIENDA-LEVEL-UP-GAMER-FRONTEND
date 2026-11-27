@@ -12,7 +12,66 @@ code {
     monospace;
 }
 
-/* Forzar que el ícono del calendario (date picker) se vea en fondos oscuros */
-input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
+
+/* Formulario de registro - Level-Up Gamer EP3 */
+
+.registro-panel {
+  background-color: #212529;
+  border: 1px solid #495057;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.registro-panel .form-label {
+  color: #dee2e6;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.registro-panel .form-control,
+.registro-panel .form-select {
+  background-color: #15191d;
+  border: 1px solid #495057;
+  color: #f8f9fa;
+  border-radius: 8px;
+  min-height: 44px;
+}
+
+.registro-panel .form-control::placeholder {
+  color: #89939c;
+}
+
+.registro-panel .form-control:focus,
+.registro-panel .form-select:focus {
+  background-color: #15191d;
+  color: #ffffff;
+  border-color: #0dcaf0;
+  box-shadow: 0 0 0 0.2rem rgba(13, 202, 240, 0.15);
+}
+
+.registro-panel .form-select,
+.registro-panel input[type="date"] {
+  color-scheme: dark;
+}
+
+.registro-panel input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.registro-seccion {
+  color: #0dcaf0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-bottom: 1px solid #495057;
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 576px) {
+  .registro-panel {
+    padding: 20px;
+  }
 }

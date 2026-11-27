@@ -1,6 +1,9 @@
 import {
   obtenerProductos,
-  obtenerProductoPorCodigo
+  obtenerProductoPorCodigo,
+  agregarProducto,
+  actualizarProducto,
+  eliminarProducto
 } from '../data/db';
 
 const API_URL = 'http://localhost:8080/api/v1/productos';
@@ -60,4 +63,100 @@ export async function obtenerProducto(codigo) {
   }
 
   return obtenerProductoAPI(codigo);
+}
+
+export async function crearProductoAPI(producto) {
+  const respuesta = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(producto)
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(
+      `Error al crear producto: ${respuesta.status}`
+    );
+  }
+}
+
+export async function actualizarProductoAPI(id, producto) {
+  if (id == null) {
+    throw new Error('El producto no tiene un ID válido.');
+  }
+
+  const respuesta = await fetch(`${API_URL}/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(producto)
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(
+      `Error al actualizar producto: ${respuesta.status}`
+    );
+  }
+}
+
+export async function eliminarProductoAPI(id) {
+  if (id == null) {
+    throw new Error('El producto no tiene un ID válido.');
+  }
+
+  const respuesta = await fetch(`${API_URL}/${id}`, {
+    method: 'DELETE'
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(
+      `Error al eliminar producto: ${respuesta.status}`
+    );
+  }
+}
+
+export async function crearProducto(producto) {
+  if (USAR_MOCK) {
+    const resultado = agregarProducto(producto);
+
+    if (!resultado.exito) {
+      throw new Error(resultado.mensaje);
+    }
+
+    return;
+  }
+
+  return crearProductoAPI(producto);
+}
+
+export async function editarProducto(producto) {
+  if (USAR_MOCK) {
+    const resultado = actualizarProducto(producto);
+
+    if (!resultado.exito) {
+      throw new Error(resultado.mensaje);
+    }
+
+    return;
+  }
+
+  const { id, ...datos } = producto;
+
+  return actualizarProductoAPI(id, datos);
+}
+
+export async function borrarProducto(producto) {
+  if (USAR_MOCK) {
+    const resultado = eliminarProducto(producto.codigo);
+
+    if (!resultado.exito) {
+      throw new Error(resultado.mensaje);
+    }
+
+    return;
+  }
+
+  return eliminarProductoAPI(producto.id);
 }

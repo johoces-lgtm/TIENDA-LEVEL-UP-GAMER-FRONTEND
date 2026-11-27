@@ -11,14 +11,24 @@ export const Carrito = () => {
     // Revisamos si el usuario guardado tiene correo Duoc
     const correoGuardado = localStorage.getItem("correoRegistrado") || "";
     if (correoGuardado.includes("@duoc.cl") || correoGuardado.includes("@profesor.duoc.cl")) {
-        setTieneDescuento(true);
+      setTieneDescuento(true);
     }
   }, []);
 
+
+  const stockExcedido = carrito.some(
+    (item) => item.cantidad > item.stock
+  );
+
   const handleFinalizarCompra = () => {
+    if (stockExcedido) {
+      return;
+    }
+
     setCompraExitosa(true);
     limpiarCarrito();
   };
+
 
   // Calcular el total final
   const totalConDescuento = tieneDescuento ? totalPagar * 0.8 : totalPagar;
@@ -81,12 +91,15 @@ export const Carrito = () => {
                       -
                     </button>
                     <span className="px-2 fw-bold">{item.cantidad}</span>
+
                     <button
                       className="btn btn-sm btn-outline-secondary text-light"
                       onClick={() => actualizarCantidad(item.codigo, item.cantidad + 1)}
+                      disabled={item.cantidad >= item.stock}
                     >
                       +
                     </button>
+
                     <button
                       className="btn btn-sm btn-outline-danger ms-3"
                       onClick={() => eliminarDelCarrito(item.codigo)}
@@ -102,27 +115,39 @@ export const Carrito = () => {
           <div className="col-lg-4">
             <div className="card bg-dark border-secondary text-light p-3">
               <h4 className="text-info fw-bold border-bottom border-secondary pb-2">Resumen de Compra</h4>
-              
+
               <div className="d-flex justify-content-between my-2">
                 <span className="fs-6">Subtotal:</span>
                 <span className="fs-6 text-secondary">${totalPagar.toLocaleString('es-CL')} CLP</span>
               </div>
 
               {tieneDescuento && (
-                  <div className="d-flex justify-content-between my-2 text-success">
-                    <span className="fs-6">Descuento Duoc (20%):</span>
-                    <span className="fs-6 fw-bold">-${(totalPagar * 0.2).toLocaleString('es-CL')} CLP</span>
-                  </div>
+                <div className="d-flex justify-content-between my-2 text-success">
+                  <span className="fs-6">Descuento Duoc (20%):</span>
+                  <span className="fs-6 fw-bold">-${(totalPagar * 0.2).toLocaleString('es-CL')} CLP</span>
+                </div>
               )}
 
               <div className="d-flex justify-content-between my-3 border-top border-secondary pt-2">
                 <span className="fs-5">Total a Pagar:</span>
                 <span className="fs-5 fw-bold text-info">${totalConDescuento.toLocaleString('es-CL')} CLP</span>
               </div>
-              
-              <button className="btn btn-success w-100 fw-bold mb-2" onClick={handleFinalizarCompra}>
+
+              {stockExcedido && (
+                <div className="alert alert-warning" role="alert">
+                  Algunos productos superan el stock disponible.
+                  Reduce sus cantidades antes de continuar.
+                </div>
+              )}
+
+              <button
+                className="btn btn-success w-100 fw-bold mb-2"
+                onClick={handleFinalizarCompra}
+                disabled={stockExcedido}
+              >
                 Finalizar Compra
               </button>
+
               <button className="btn btn-outline-danger w-100" onClick={limpiarCarrito}>Vaciar Carrito</button>
             </div>
           </div>

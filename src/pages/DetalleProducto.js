@@ -5,8 +5,7 @@ import { CartContext } from '../context/CartContext';
 
 export const DetalleProducto = () => {
   const { codigo } = useParams();
-  const { agregarAlCarrito } = useContext(CartContext);
-
+  const { carrito, agregarAlCarrito } = useContext(CartContext);
 
   const [producto, setProducto] = useState(null);
   const [cantidad, setCantidad] = useState(1);
@@ -70,17 +69,37 @@ export const DetalleProducto = () => {
   }
 
 
+
+  const productoEnCarrito = carrito.find(
+    (item) => item.codigo === producto.codigo
+  );
+
+  const cantidadEnCarrito = productoEnCarrito
+    ? productoEnCarrito.cantidad
+    : 0;
+
+  const cantidadDisponible = Math.max(
+    0,
+    producto.stock - cantidadEnCarrito
+  );
+
+  const cantidadSeleccionada = Math.min(
+    cantidad,
+    cantidadDisponible
+  );
+
   const incrementar = () => {
-    if (cantidad < producto.stock) {
-      setCantidad(cantidad + 1);
+    if (cantidadSeleccionada < cantidadDisponible) {
+      setCantidad(cantidadSeleccionada + 1);
     }
   };
 
   const decrementar = () => {
-    if (cantidad > 1) {
-      setCantidad(cantidad - 1);
+    if (cantidadSeleccionada > 1) {
+      setCantidad(cantidadSeleccionada - 1);
     }
   };
+
 
   return (
     <div className="container my-5 text-light">
@@ -99,7 +118,19 @@ export const DetalleProducto = () => {
             <span className="badge bg-info text-dark mb-2">{producto.categoria}</span>
             <h2 className="text-white fw-bold">{producto.nombre}</h2>
             <p className="text-secondary mt-3">{producto.descripcion}</p>
-            <p className="fs-6 text-muted">Stock disponible: {producto.stock} unidades</p>
+
+            <p className="fs-6 text-light">
+              Stock total: {producto.stock} unidades
+            </p>
+
+            <p className="fs-6 text-info">
+              En tu carrito: {cantidadEnCarrito} unidades
+            </p>
+
+            <p className="fs-6 text-light">
+              Disponibles para agregar: {cantidadDisponible} unidades
+            </p>
+
             <h3 className="text-info my-3">${producto.precio.toLocaleString('es-CL')} CLP</h3>
           </div>
 
@@ -109,34 +140,39 @@ export const DetalleProducto = () => {
                 className="btn btn-outline-secondary text-light fw-bold"
                 type="button"
                 onClick={decrementar}
-                disabled={cantidad <= 1}
+                disabled={cantidadSeleccionada <= 1}
               >
                 -
               </button>
+
               <span className="form-control bg-dark text-light border-secondary text-center fw-bold d-flex align-items-center justify-content-center">
-                {cantidad}
+                {cantidadSeleccionada}
               </span>
+
               <button
                 className="btn btn-outline-secondary text-light fw-bold"
                 type="button"
                 onClick={incrementar}
-                disabled={cantidad >= producto.stock}
+                disabled={cantidadSeleccionada >= cantidadDisponible}
               >
                 +
               </button>
             </div>
 
-
             <button
               className="btn btn-info flex-grow-1 fw-bold"
-              onClick={() => agregarAlCarrito(producto, cantidad)}
-              disabled={producto.stock <= 0}
+              disabled={cantidadDisponible === 0}
+              onClick={() => {
+                agregarAlCarrito(producto, cantidadSeleccionada);
+                setCantidad(1);
+              }}
             >
-              {producto.stock > 0
-                ? 'Agregar al Carrito'
-                : 'Sin stock'}
+              {producto.stock <= 0
+                ? 'Sin stock'
+                : cantidadDisponible === 0
+                  ? 'Stock máximo en carrito'
+                  : 'Agregar al Carrito'}
             </button>
-
           </div>
         </div>
       </div>

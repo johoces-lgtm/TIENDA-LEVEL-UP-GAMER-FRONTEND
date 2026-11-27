@@ -12,35 +12,70 @@ export const CartProvider = ({ children }) => {
     localStorage.setItem('carrito_levelup', JSON.stringify(carrito));
   }, [carrito]);
 
+
   const agregarAlCarrito = (producto, cantidad = 1) => {
+    if (!Number.isInteger(cantidad) || cantidad <= 0) {
+      return;
+    }
+
     setCarrito((prev) => {
-      const existe = prev.find((item) => item.codigo === producto.codigo);
+      const existe = prev.find(
+        (item) => item.codigo === producto.codigo
+      );
+
+      const cantidadActual = existe ? existe.cantidad : 0;
+      const nuevaCantidad = cantidadActual + cantidad;
+
+      if (nuevaCantidad > producto.stock) {
+        return prev;
+      }
+
       if (existe) {
         return prev.map((item) =>
           item.codigo === producto.codigo
-            ? { ...item, cantidad: item.cantidad + cantidad }
+            ? { ...item, ...producto, cantidad: nuevaCantidad }
             : item
         );
       }
+
       return [...prev, { ...producto, cantidad }];
     });
   };
+
 
   const eliminarDelCarrito = (codigo) => {
     setCarrito((prev) => prev.filter((item) => item.codigo !== codigo));
   };
 
+
   const actualizarCantidad = (codigo, nuevaCantidad) => {
+    if (!Number.isInteger(nuevaCantidad)) {
+      return;
+    }
+
     if (nuevaCantidad <= 0) {
       eliminarDelCarrito(codigo);
       return;
     }
+
     setCarrito((prev) =>
-      prev.map((item) =>
-        item.codigo === codigo ? { ...item, cantidad: nuevaCantidad } : item
-      )
+      prev.map((item) => {
+        if (item.codigo !== codigo) {
+          return item;
+        }
+
+        if (
+          nuevaCantidad > item.stock &&
+          nuevaCantidad >= item.cantidad
+        ) {
+          return item;
+        }
+
+        return { ...item, cantidad: nuevaCantidad };
+      })
     );
   };
+
 
   const limpiarCarrito = () => setCarrito([]);
 

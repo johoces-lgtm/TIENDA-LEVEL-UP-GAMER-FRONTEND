@@ -1,3 +1,5 @@
+const webpack = require('webpack');
+
 module.exports = function (config) {
   config.set({
     frameworks: ['jasmine'],
@@ -9,6 +11,11 @@ module.exports = function (config) {
     },
     webpack: {
       mode: 'development',
+      plugins: [
+        new webpack.DefinePlugin({
+          'process.env.PUBLIC_URL': JSON.stringify('')
+        })
+      ],
       module: {
         rules: [
           {
@@ -17,7 +24,10 @@ module.exports = function (config) {
             use: {
               loader: 'babel-loader',
               options: {
-                presets: ['@babel/preset-env', '@babel/preset-react']
+                presets: [
+                  '@babel/preset-env',
+                  '@babel/preset-react'
+                ]
               }
             }
           },

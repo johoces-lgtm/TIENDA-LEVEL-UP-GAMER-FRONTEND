@@ -1,10 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { obtenerProductos, agregarProducto, actualizarProducto, eliminarProducto } from '../data/db';
-
+import {
+  listarProductos,
+  crearProducto,
+  editarProducto,
+  borrarProducto
+} from '../services/productoService';
 export const Admin = () => {
   const [productos, setProductos] = useState([]);
   const [editando, setEditando] = useState(null);
   const [alerta, setAlerta] = useState({ tipo: '', mensaje: '' });
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [errorCarga, setErrorCarga] = useState('');
 
   const [form, setForm] = useState({
     codigo: '',
@@ -16,8 +23,20 @@ export const Admin = () => {
     stock: ''
   });
 
-  const cargarProductos = () => {
-    setProductos(obtenerProductos());
+
+  const cargarProductos = async () => {
+    setCargando(true);
+    setErrorCarga('');
+
+    try {
+      const lista = await listarProductos();
+      setProductos(lista);
+    } catch (error) {
+      setErrorCarga('No fue posible cargar el inventario.');
+      console.error(error);
+    } finally {
+      setCargando(false);
+    }
   };
 
   useEffect(() => {
@@ -56,52 +75,133 @@ export const Admin = () => {
     });
   };
 
-  const handleEliminar = (codigo) => {
-    if (window.confirm(`¿Estás seguro de eliminar el producto ${codigo}?`)) {
-      const res = eliminarProducto(codigo);
-      if (res.exito) {
-        setAlerta({ tipo: 'success', mensaje: res.mensaje });
-        cargarProductos();
-      } else {
-        setAlerta({ tipo: 'danger', mensaje: res.mensaje });
-      }
+
+  const handleEliminar = async (producto) => {
+    if (guardando || cargando || errorCarga) {
+      return;
+    }
+
+    if (!window.confirm(
+      `¿Estás seguro de eliminar el producto ${producto.codigo}?`
+    )) {
+      return;
+    }
+
+    setGuardando(true);
+
+    try {
+      await borrarProducto(producto);
+
+      setAlerta({
+        tipo: 'success',
+        mensaje: 'Producto eliminado correctamente.'
+      });
+
+      handleCancelar();
+      await cargarProductos();
+
+    } catch (error) {
+      setAlerta({
+        tipo: 'danger',
+        mensaje: error.message
+      });
+    } finally {
+      setGuardando(false);
     }
   };
 
-  const handleSubmit = (e) => {
+
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.codigo.trim() || !form.nombre.trim() || !form.precio || !form.stock) {
-      setAlerta({ tipo: 'warning', mensaje: 'Por favor completa todos los campos requeridos.' });
+    if (guardando || cargando || errorCarga) {
+      return;
+    }
+
+    if (
+      !form.codigo.trim() ||
+      !form.nombre.trim() ||
+      String(form.precio).trim() === '' ||
+      String(form.stock).trim() === ''
+    ) {
+      setAlerta({
+        tipo: 'warning',
+        mensaje: 'Por favor completa todos los campos requeridos.'
+      });
+
+      return;
+    }
+
+    const precio = Number(form.precio);
+    const stock = Number(form.stock);
+
+    if (
+      !Number.isInteger(precio) ||
+      precio <= 0 ||
+      !Number.isInteger(stock) ||
+      stock < 0
+    ) {
+      setAlerta({
+        tipo: 'warning',
+        mensaje: 'El precio debe ser positivo y el stock un entero mayor o igual a cero.'
+      });
+
       return;
     }
 
     const productoData = {
       ...form,
-      precio: Number(form.precio),
-      stock: Number(form.stock)
+      codigo: form.codigo.trim().toUpperCase(),
+      nombre: form.nombre.trim(),
+      precio,
+      stock
     };
 
-    if (editando) {
-      const res = actualizarProducto(productoData);
-      if (res.exito) {
-        setAlerta({ tipo: 'success', mensaje: res.mensaje });
-        handleCancelar();
-        cargarProductos();
+    setGuardando(true);
+
+    try {
+      if (editando) {
+        const original = productos.find(
+          (producto) => producto.codigo === editando
+        );
+
+        if (!original) {
+          throw new Error('El producto no existe.');
+        }
+
+        await editarProducto({
+          ...original,
+          ...productoData
+        });
+
+        setAlerta({
+          tipo: 'success',
+          mensaje: 'Producto actualizado correctamente.'
+        });
+
       } else {
-        setAlerta({ tipo: 'danger', mensaje: res.mensaje });
+        await crearProducto(productoData);
+
+        setAlerta({
+          tipo: 'success',
+          mensaje: 'Producto agregado correctamente.'
+        });
       }
-    } else {
-      const res = agregarProducto(productoData);
-      if (res.exito) {
-        setAlerta({ tipo: 'success', mensaje: res.mensaje });
-        handleCancelar();
-        cargarProductos();
-      } else {
-        setAlerta({ tipo: 'danger', mensaje: res.mensaje });
-      }
+
+      handleCancelar();
+      await cargarProductos();
+
+    } catch (error) {
+      setAlerta({
+        tipo: 'danger',
+        mensaje: error.message
+      });
+    } finally {
+      setGuardando(false);
     }
   };
+
 
   return (
     <div className="container my-5 text-light flex-grow-1">
@@ -227,9 +327,19 @@ export const Admin = () => {
                   Cancelar
                 </button>
               )}
-              <button type="submit" className={`btn ${editando ? 'btn-warning' : 'btn-info'} fw-bold`}>
-                {editando ? 'Guardar Cambios' : 'Agregar Producto'}
+
+              <button
+                type="submit"
+                className={`btn ${editando ? 'btn-warning' : 'btn-info'} fw-bold`}
+                disabled={guardando || cargando || Boolean(errorCarga)}
+              >
+                {guardando
+                  ? 'Procesando...'
+                  : editando
+                    ? 'Guardar Cambios'
+                    : 'Agregar Producto'}
               </button>
+
             </div>
           </div>
         </form>
@@ -237,6 +347,25 @@ export const Admin = () => {
 
       {/* Tabla de Productos */}
       <h4 className="text-info fw-bold mb-3">📋 Inventario Actual</h4>
+
+      {cargando && (
+        <p className="text-info" role="status">
+          Cargando inventario...
+        </p>
+      )}
+
+      {errorCarga && (
+        <div className="alert alert-danger" role="alert">
+          {errorCarga}
+        </div>
+      )}
+
+      {!cargando && !errorCarga && productos.length === 0 && (
+        <p className="text-secondary">
+          No existen productos registrados.
+        </p>
+      )}
+
       <div className="table-responsive bg-dark p-3 rounded border border-secondary">
         <table className="table table-dark table-hover align-middle mb-0">
           <thead className="table-secondary">
@@ -268,18 +397,25 @@ export const Admin = () => {
                 <td>{prod.stock}</td>
                 <td className="text-center">
                   <div className="btn-group btn-group-sm" role="group">
+
                     <button
                       className="btn btn-outline-warning"
                       onClick={() => handleEditar(prod)}
+                      disabled={guardando || cargando || Boolean(errorCarga)}
+                      aria-label={`Editar ${prod.codigo}`}
                     >
                       ✏️
                     </button>
+
                     <button
                       className="btn btn-outline-danger"
-                      onClick={() => handleEliminar(prod.codigo)}
+                      onClick={() => handleEliminar(prod)}
+                      disabled={guardando || cargando || Boolean(errorCarga)}
+                      aria-label={`Eliminar ${prod.codigo}`}
                     >
                       🗑️
                     </button>
+
                   </div>
                 </td>
               </tr>

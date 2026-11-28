@@ -69,7 +69,7 @@ export const Carrito = () => {
 
 
   // Calcular el total final
-  const totalConDescuento = tieneDescuento ? totalPagar * 0.8 : totalPagar;
+  const totalConDescuento = tieneDescuento ? totalPagar - Math.round(totalPagar * 0.2) : totalPagar;
 
 
   if (pedido) {
@@ -82,7 +82,7 @@ export const Carrito = () => {
           <div className="fs-1 text-success mb-3">
             {pedido.estado === 'SIMULADO'
               ? '🧪 Compra simulada correctamente'
-              : '🎉 ¡Compra Realizada con Éxito!'}
+              : '🎉 ¡Pedido confirmado con éxito!'}
           </div>
 
           <h3 className="fw-bold text-white mb-3">
@@ -262,7 +262,7 @@ export const Carrito = () => {
                   </span>
 
                   <span className="fs-6 fw-bold">
-                    -${(totalPagar * 0.2).toLocaleString('es-CL')} CLP
+                    -${Math.round(totalPagar * 0.2).toLocaleString('es-CL')} CLP
                   </span>
                 </div>
               )}

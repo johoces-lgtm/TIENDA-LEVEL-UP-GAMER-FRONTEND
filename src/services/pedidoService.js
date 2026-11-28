@@ -1,9 +1,10 @@
+import { cabecerasAutenticadas } from './authService';
 import { listarProductos } from './productoService';
 
 const API_URL = 'http://localhost:8080/api/v1/pedidos';
 
 // Modo temporal mientras se desarrolla el backend.
-export const USAR_MOCK = true;
+export const USAR_MOCK = process.env.REACT_APP_USAR_MOCK === 'true';
 
 function validarCarrito(carrito) {
   if (!Array.isArray(carrito) || carrito.length === 0) {
@@ -37,7 +38,8 @@ export async function crearPedidoAPI(carrito) {
   const respuesta = await fetch(API_URL, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      ...cabecerasAutenticadas()
     },
     body: JSON.stringify({ items })
   });
@@ -105,7 +107,7 @@ export async function simularPedido(carrito, tieneDescuento = false) {
   }
 
   const total = tieneDescuento
-    ? subtotal * 0.8
+    ? subtotal - Math.round(subtotal * 0.2)
     : subtotal;
 
   return {

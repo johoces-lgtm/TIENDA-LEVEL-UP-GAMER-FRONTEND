@@ -13,7 +13,8 @@ module.exports = function (config) {
       mode: 'development',
       plugins: [
         new webpack.DefinePlugin({
-          'process.env.PUBLIC_URL': JSON.stringify('')
+          'process.env.PUBLIC_URL': JSON.stringify(''),
+          'process.env.REACT_APP_USAR_MOCK': JSON.stringify('true')
         })
       ],
       module: {

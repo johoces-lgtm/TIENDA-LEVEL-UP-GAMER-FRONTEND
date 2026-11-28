@@ -1,4 +1,4 @@
-import { listarProductosMock } from './productoService';
+import { listarProductos } from './productoService';
 
 const API_URL = 'http://localhost:8080/api/v1/pedidos';
 
@@ -74,7 +74,7 @@ export async function crearPedidoAPI(carrito) {
 export async function simularPedido(carrito, tieneDescuento = false) {
   validarCarrito(carrito);
 
-  const productos = await listarProductosMock();
+  const productos = await listarProductos();
   const cantidades = new Map();
 
   for (const item of carrito) {

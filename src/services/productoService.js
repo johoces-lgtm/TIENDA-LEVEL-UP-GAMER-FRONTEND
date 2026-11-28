@@ -9,7 +9,7 @@ import {
 const API_URL = 'http://localhost:8080/api/v1/productos';
 
 // Modo temporal mientras se desarrolla el backend.
-const USAR_MOCK = true;
+const USAR_MOCK = process.env.REACT_APP_USAR_MOCK === 'true';
 
 export async function listarProductosAPI() {
   const respuesta = await fetch(API_URL);

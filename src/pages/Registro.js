@@ -6,7 +6,7 @@ import {
   AUTH_SIMULADA
 } from '../services/authService';
 
-const Registro = () => {
+const Registro = ({ modoAdmin = false }) => {
   const [run, setRun] = useState('');
   const [fechaNac, setFechaNac] = useState('');
   const [nombre, setNombre] = useState('');
@@ -99,7 +99,7 @@ const Registro = () => {
     try {
       await registrarUsuario(usuario);
 
-      navigate('/login');
+      navigate(modoAdmin ? '/admin/usuarios' : '/login');
 
     } catch (error) {
       setError(error.message);
@@ -122,7 +122,7 @@ const Registro = () => {
               <div className="fs-1 mb-2">🎮</div>
 
               <h2 className="text-info fw-bold mb-2">
-                ÚNETE A LA COMUNIDAD
+                {modoAdmin ? 'CREAR USUARIO' : 'ÚNETE A LA COMUNIDAD'}
               </h2>
 
               <p className="text-secondary mb-0">
@@ -354,7 +354,7 @@ const Registro = () => {
               >
                 {procesando
                   ? 'REGISTRANDO...'
-                  : 'CREAR MI CUENTA'}
+                  : (modoAdmin ? 'CREAR USUARIO' : 'CREAR MI CUENTA')}
               </Button>
 
               <div className="text-center mt-3">
@@ -363,10 +363,10 @@ const Registro = () => {
                 </span>
 
                 <Link
-                  to="/login"
+                  to={modoAdmin ? '/admin/usuarios' : '/login'}
                   className="text-info"
                 >
-                  Inicia sesión
+                  {modoAdmin ? 'Volver a usuarios' : 'Inicia sesión'}
                 </Link>
               </div>
 

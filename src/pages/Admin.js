@@ -1,3 +1,4 @@
+import { listarCategorias } from '../services/adminService';
 import React, { useState, useEffect } from 'react';
 import {
   listarProductos,
@@ -7,6 +8,7 @@ import {
 } from '../services/productoService';
 export const Admin = () => {
   const [productos, setProductos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
   const [editando, setEditando] = useState(null);
   const [alerta, setAlerta] = useState({ tipo: '', mensaje: '' });
   const [cargando, setCargando] = useState(true);
@@ -15,7 +17,7 @@ export const Admin = () => {
 
   const [form, setForm] = useState({
     codigo: '',
-    categoria: 'Juegos de Mesa',
+    categoria: categorias[0]?.nombre || 'Juegos de Mesa',
     nombre: '',
     precio: '',
     descripcion: '',
@@ -29,8 +31,20 @@ export const Admin = () => {
     setErrorCarga('');
 
     try {
-      const lista = await listarProductos();
+            const [lista, listaCategorias] = await Promise.all([
+        listarProductos(),
+        listarCategorias()
+      ]);
+
       setProductos(lista);
+      setCategorias(listaCategorias);
+
+      setForm(anterior => ({
+        ...anterior,
+        categoria: listaCategorias.some(c => c.nombre === anterior.categoria)
+          ? anterior.categoria
+          : listaCategorias[0]?.nombre || ''
+      }));
     } catch (error) {
       setErrorCarga('No fue posible cargar el inventario.');
       console.error(error);
@@ -66,7 +80,7 @@ export const Admin = () => {
     setEditando(null);
     setForm({
       codigo: '',
-      categoria: 'Juegos de Mesa',
+      categoria: categorias[0]?.nombre || 'Juegos de Mesa',
       nombre: '',
       precio: '',
       descripcion: '',
@@ -244,14 +258,12 @@ export const Admin = () => {
                 value={form.categoria}
                 onChange={handleChange}
               >
-                <option value="Juegos de Mesa">Juegos de Mesa</option>
-                <option value="Accesorios">Accesorios</option>
-                <option value="Consolas">Consolas</option>
-                <option value="Computadores Gamer">Computadores Gamer</option>
-                <option value="Sillas Gamers">Sillas Gamers</option>
-                <option value="Mouse">Mouse</option>
-                <option value="Mousepad">Mousepad</option>
-                <option value="Poleras Personalizadas">Poleras Personalizadas</option>
+                                <option value="">Selecciona una categoria</option>
+                {categorias.map(c => (
+                  <option key={c.id} value={c.nombre}>
+                    {c.nombre}
+                  </option>
+                ))}
               </select>
             </div>
 

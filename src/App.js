@@ -1,3 +1,8 @@
+import AdminCategorias from './pages/AdminCategorias';
+import AdminUsuarios from './pages/AdminUsuarios';
+import Ordenes from './pages/Ordenes';
+import MenuAdmin from './components/MenuAdmin';
+
 
 import React from 'react';
 
@@ -109,10 +114,39 @@ function App() {
                 path="/admin"
                 element={
                   <RutaProtegida roles={['ADMIN']}>
+                    <MenuAdmin />
                     <Admin />
                   </RutaProtegida>
                 }
               />
+              <Route path="/admin/categorias" element={
+                <RutaProtegida roles={['ADMIN']}>
+                  <MenuAdmin />
+                  <AdminCategorias />
+                </RutaProtegida>
+              } />
+
+              <Route path="/admin/usuarios" element={
+                <RutaProtegida roles={['ADMIN']}>
+                  <MenuAdmin />
+                  <AdminUsuarios />
+                </RutaProtegida>
+              } />
+
+              <Route path="/admin/usuarios/nuevo" element={
+                <RutaProtegida roles={['ADMIN']}>
+                  <MenuAdmin />
+                  <Registro modoAdmin />
+                </RutaProtegida>
+              } />
+
+              <Route path="/ordenes" element={
+                <RutaProtegida roles={['ADMIN', 'VENDEDOR']}>
+                  <Ordenes />
+                </RutaProtegida>
+              } />
+
+
 
               <Route
                 path="/contacto"

@@ -107,6 +107,14 @@ export const Header = () => {
                 </>
               )}
 
+              {esVendedor && (
+                <li className="nav-item">
+                  <NavLink to="/ordenes" className={estiloEnlace}>
+                    Ordenes
+                  </NavLink>
+                </li>
+              )}
+
               {esAdmin && (
                 <li className="nav-item">
                   <NavLink

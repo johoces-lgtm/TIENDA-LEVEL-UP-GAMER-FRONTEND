@@ -1,7 +1,7 @@
 import { cabecerasAutenticadas } from './authService';
 import { listarProductos } from './productoService';
 
-const API_URL = 'http://localhost:8080/api/v1/pedidos';
+const API_URL = (process.env.REACT_APP_API_URL || 'http://localhost:8080/api/v1') + '/pedidos';
 
 // Modo temporal mientras se desarrolla el backend.
 export const USAR_MOCK = process.env.REACT_APP_USAR_MOCK === 'true';

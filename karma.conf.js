@@ -14,7 +14,8 @@ module.exports = function (config) {
       plugins: [
         new webpack.DefinePlugin({
           'process.env.PUBLIC_URL': JSON.stringify(''),
-          'process.env.REACT_APP_USAR_MOCK': JSON.stringify('true')
+          'process.env.REACT_APP_USAR_MOCK': JSON.stringify('true'),
+          'process.env.REACT_APP_API_URL': JSON.stringify('http://localhost:8080/api/v1')
         })
       ],
       module: {

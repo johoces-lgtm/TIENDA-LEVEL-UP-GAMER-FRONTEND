@@ -3,7 +3,7 @@ import {
   AUTH_SIMULADA
 } from './authService';
 
-const API_URL = 'http://localhost:8080/api/v1';
+const API_URL = (process.env.REACT_APP_API_URL || 'http://localhost:8080/api/v1');
 
 async function solicitar(ruta, metodo = 'GET', datos) {
   const respuesta = await fetch(`${API_URL}${ruta}`, {

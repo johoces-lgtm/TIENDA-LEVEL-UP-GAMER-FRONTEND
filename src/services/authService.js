@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080/api/v1';
+const API_URL = (process.env.REACT_APP_API_URL || 'http://localhost:8080/api/v1');
 
 // Modo temporal mientras se desarrolla el backend.
 export const AUTH_SIMULADA = process.env.REACT_APP_USAR_MOCK === 'true';

@@ -1,3 +1,4 @@
+import { cabecerasAutenticadas } from './authService';
 import {
   obtenerProductos,
   obtenerProductoPorCodigo,
@@ -69,7 +70,8 @@ export async function crearProductoAPI(producto) {
   const respuesta = await fetch(API_URL, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      ...cabecerasAutenticadas()
     },
     body: JSON.stringify(producto)
   });
@@ -89,7 +91,8 @@ export async function actualizarProductoAPI(id, producto) {
   const respuesta = await fetch(`${API_URL}/${id}`, {
     method: 'PUT',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      ...cabecerasAutenticadas()
     },
     body: JSON.stringify(producto)
   });
@@ -107,7 +110,8 @@ export async function eliminarProductoAPI(id) {
   }
 
   const respuesta = await fetch(`${API_URL}/${id}`, {
-    method: 'DELETE'
+    method: 'DELETE',
+    ...(Object.keys(cabecerasAutenticadas()).length ? { headers: cabecerasAutenticadas() } : {})
   });
 
   if (!respuesta.ok) {

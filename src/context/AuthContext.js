@@ -9,6 +9,7 @@ import React, {
 import {
     iniciarSesion as autenticarUsuario,
     consultarPerfilAPI,
+    renovarSesionAPI,
     AUTH_SIMULADA
 } from '../services/authService';
 
@@ -113,6 +114,80 @@ export const AuthProvider = ({ children }) => {
         };
 
     }, []);
+
+    // Comprobar la expiracion y renovar el JWT.
+    useEffect(() => {
+        if (AUTH_SIMULADA || !token) return;
+
+        let vigente = true;
+        let renovando = false;
+
+        const sesionOriginal = sessionStorage.getItem(CLAVE_SESION);
+
+        const sigueActiva = () =>
+            vigente &&
+            sessionStorage.getItem(CLAVE_SESION) === sesionOriginal;
+
+        const revisarSesion = async () => {
+            if (renovando || !sigueActiva()) return;
+
+            try {
+                const contenido = token.split('.')[1]
+                    .replace(/-/g, '+')
+                    .replace(/_/g, '/');
+
+                const datos = JSON.parse(atob(contenido));
+                const restante = datos.exp * 1000 - Date.now();
+
+                if (restante <= 0) {
+                    throw new Error('Sesion expirada');
+                }
+
+                const limite = datos.inicioSesion + 8 * 60 * 60;
+
+                if (restante > 5 * 60 * 1000 || datos.exp >= limite) {
+                    return;
+                }
+
+                renovando = true;
+
+                const nuevoToken = await renovarSesionAPI(token);
+                const perfil = normalizarUsuario(
+                    await consultarPerfilAPI(nuevoToken)
+                );
+
+                if (sigueActiva()) {
+                    sessionStorage.setItem(CLAVE_SESION, JSON.stringify({
+                        accessToken: nuevoToken,
+                        simulado: false
+                    }));
+
+                    setToken(nuevoToken);
+                    setUsuario(perfil);
+                }
+
+            } catch (error) {
+                if (sigueActiva()) {
+                    sessionStorage.removeItem(CLAVE_SESION);
+                    setUsuario(null);
+                    setToken(null);
+                }
+            } finally {
+                renovando = false;
+            }
+        };
+
+        revisarSesion();
+
+        const intervalo = setInterval(revisarSesion, 30000);
+        window.addEventListener('focus', revisarSesion);
+
+        return () => {
+            vigente = false;
+            clearInterval(intervalo);
+            window.removeEventListener('focus', revisarSesion);
+        };
+    }, [token]);
 
     // Iniciar una nueva sesión.
 

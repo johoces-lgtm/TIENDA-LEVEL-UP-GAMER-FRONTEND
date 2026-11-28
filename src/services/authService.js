@@ -1,7 +1,7 @@
 const API_URL = 'http://localhost:8080/api/v1';
 
 // Modo temporal mientras se desarrolla el backend.
-export const AUTH_SIMULADA = true;
+export const AUTH_SIMULADA = process.env.REACT_APP_USAR_MOCK === 'true';
 
 // Iniciar sesión mediante Spring Boot.
 export async function iniciarSesionAPI(correo, password) {
@@ -191,4 +191,40 @@ export async function registrarUsuario(usuario) {
   }
 
   return registrarUsuarioAPI(usuario);
+}
+
+
+export function cabecerasAutenticadas() {
+  if (AUTH_SIMULADA) {
+    return {};
+  }
+
+  const sesion = JSON.parse(
+    sessionStorage.getItem('sesion_levelup') || '{}'
+  );
+
+  return sesion.accessToken
+    ? { Authorization: `Bearer ${sesion.accessToken}` }
+    : {};
+}
+
+export async function renovarSesionAPI(token) {
+  const respuesta = await fetch(`${API_URL}/auth/refresh`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  if (!respuesta.ok) {
+    throw new Error('No fue posible renovar la sesion.');
+  }
+
+  const datos = await respuesta.json();
+
+  if (!datos.accessToken || datos.tokenType !== 'Bearer') {
+    throw new Error('Token de renovacion invalido.');
+  }
+
+  return datos.accessToken;
 }
